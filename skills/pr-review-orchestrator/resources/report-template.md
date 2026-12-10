@@ -1,6 +1,6 @@
 # Report template
 
-Two shapes: (1) the body of each **inline comment** anchored to a line, and (2) the **summary body** posted at the top of the review. Write all of them to `/tmp/pr-<N>-bodies.txt` (summary first, then one inline body per finding, split by `===SPLIT===`) after Phase 6 (consolidation), run through `/humanizer` (Phase 7), then post as one review via `gh api … /reviews` (Phase 8, only on explicit approval).
+Two shapes: (1) the body of each **inline comment** anchored to a line, and (2) the **summary body** posted at the top of the review. Write all of them to `/tmp/pr-<N>-bodies.txt` (summary first, then one inline body per finding, split by `===SPLIT===`) after Phase 6 (consolidation), run through the `human` skill (Phase 7), then post as one review via `gh api … /reviews` (Phase 8, only on explicit approval).
 
 ---
 
@@ -94,7 +94,7 @@ Source the positives from the agents' own reports — most will surface them at 
 - "It would be wonderful if you could consider adding..." — no.
 - No "Great PR!" openers, no "Let me know if..." closers, no AI attribution.
 
-## Post-humanizer audit
+## Post-`human` audit
 
 Before posting, scan the humanized draft for:
 
