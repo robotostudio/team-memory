@@ -1,18 +1,7 @@
 ---
 name: json-ld
-description: Type-safe JSON-LD structured data for Next.js with schema-dts
+description: Type-safe JSON-LD structured data for Next.js with schema-dts. Use when adding, fixing or auditing JSON-LD, schema.org structured data, schema markup, rich snippets or rich results, or running an SEO or structured-data audit of a Next.js site.
 version: 1.0.0
-triggers:
-  - json-ld
-  - structured data
-  - schema markup
-  - SEO schema
-  - rich snippets
-  - schema.org
-  - rich results
-  - json-ld audit
-  - structured data audit
-  - seo audit
 ---
 
 # JSON-LD Structured Data

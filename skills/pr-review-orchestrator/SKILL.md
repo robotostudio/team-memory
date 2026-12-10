@@ -1,6 +1,6 @@
 ---
 name: "pr-review-orchestrator"
-description: "Multi-agent PR review on a GitHub PR. Dispatches voltagent-qa-sec and voltagent-lang specialists in parallel against the diff, enforces project conventions from CLAUDE.md, maps each finding to its line, runs the draft through /humanizer, and posts findings as inline line-anchored review comments only on explicit approval. Use when reviewing a PR, auditing a PR, doing a QA pass on a PR, when a PR number is provided, or when a PR implements a Linear ticket and intent-vs-implementation needs checking. Grounds the review in the linked Linear ticket (MCP, or copy-as-prompt fallback) and runtime-verifies acceptance criteria with a worktree dev server + headed agent-browser when feasible. Adaptive: skips agents whose target file globs aren't in the diff."
+description: "Multi-agent PR review on a GitHub PR. Dispatches voltagent-qa-sec and voltagent-lang specialists in parallel against the diff, enforces project conventions from CLAUDE.md, maps each finding to its line, runs the draft through the `human` skill (or `humanizer`), and posts findings as inline line-anchored review comments only on explicit approval. Use when reviewing a PR, auditing a PR, doing a QA pass on a PR, when a PR number is provided, or when a PR implements a Linear ticket and intent-vs-implementation needs checking. Grounds the review in the linked Linear ticket (MCP, or copy-as-prompt fallback) and runtime-verifies acceptance criteria with a worktree dev server + headed agent-browser when feasible. Adaptive: skips agents whose target file globs aren't in the diff."
 ---
 
 # PR Review Orchestrator
@@ -35,7 +35,7 @@ Claude: [invokes this skill]
     walk of the ticket's acceptance criteria
   → consolidates findings into severity buckets + maps requirement → evidence (✅/⚠️/❌)
   → maps each finding to its file:line anchor in the PR head
-  → /humanizer pass on the summary + every inline comment body
+  → `human` (or `humanizer`) skill pass on the summary + every inline comment body
   → presents the humanized draft inline
   → asks: "Post these as inline review comments on PR #105? (yes / edit / no)"
 ```
@@ -54,7 +54,7 @@ gh pr view <N> --repo <owner/repo> --json title,body,author,baseRefName,headRefN
 gh pr diff <N> --repo <owner/repo> > /tmp/pr-<N>.diff
 ```
 
-Then `Read` the project root `CLAUDE.md` for conventions to enforce (API route shape, no `let`, response helpers, TanStack Query patterns, `withApiObservability`, etc.). If no project `CLAUDE.md`, fall back to `~/.claude/CLAUDE.md`.
+Then `Read` the project root `CLAUDE.md` for conventions to enforce (API route shape, no `let`, response helpers, TanStack Query patterns, `withApiObservability`, etc.). If no project `CLAUDE.md`, fall back to `~/.claude/CLAUDE.md` and `~/.claude/rules/*.md`, whichever exist. Copy only their rule bullets into briefs, and never name or quote a `~/.claude` file in a posted comment.
 
 ## Phase 2 — Linear ticket context
 
@@ -103,7 +103,7 @@ Build each prompt from `resources/agent-briefings.md`, substituting:
 - `{{PR_NUMBER}}` → PR number
 - `{{REPO}}` → owner/repo
 - `{{DIFF_PATH}}` → `/tmp/pr-<N>.diff`
-- `{{PROJECT_CONVENTIONS}}` → relevant bullets extracted from the project CLAUDE.md
+- `{{PROJECT_CONVENTIONS}}` → relevant bullets from the conventions read in Phase 1 (the project CLAUDE.md, or its fallback)
 - `{{TICKET_CONTEXT}}` → the ticket digest from Phase 2 (or its no-ticket line)
 
 **Critical:** `voltagent-qa-sec:security-auditor` does NOT have Bash. Its prompt must say: "Read the diff at `/tmp/pr-<N>.diff` with the Read tool. Do not try to use gh commands." (The first invocation of this skill on PR #105 wasted an agent run by forgetting this — the auditor returned empty and had to be re-launched. The briefing template guards against this.)
@@ -147,7 +147,7 @@ Use `resources/report-template.md` for the inline-body and summary shapes. Verif
 
 The output goes to a human reviewer, so it gets a de-AI pass before posting:
 
-1. Invoke `Skill` tool with `skill: "humanizer"`. If that skill isn't installed, apply the audit below manually.
+1. Invoke the `Skill` tool with `skill: "human"`. If that skill isn't installed, try `skill: "humanizer"`. If neither is installed, apply the audit below manually.
 2. Apply the audit pass to the summary body AND every inline comment body in `/tmp/pr-<N>-bodies.txt`:
    - No em-dashes for parentheticals (use commas, periods, or parens).
    - No "comprehensive", "ensure", "robust", "leverage", "seamless".
@@ -201,7 +201,7 @@ The `/reviews` call is atomic: one bad anchor 422s the whole review, so resolve 
 ## Anti-patterns (do NOT do these)
 
 - Poll background agents. You'll get a completion notification — wait for it.
-- Skip `/humanizer`. The output goes to a human reviewer.
+- Skip the `human` (or `humanizer`) pass. The output goes to a human reviewer.
 - Auto-post the review without explicit approval.
 - Dispatch `database-reviewer` on a UI-only PR (or any agent with no matching files in the diff).
 - Forget to point `voltagent-qa-sec:security-auditor` at the diff file path — it has no Bash.
@@ -222,8 +222,8 @@ The `/reviews` call is atomic: one bad anchor 422s the whole review, so resolve 
 
 ## Related skills
 
-- `humanizer` — invoked in Phase 7.
+- `human`, else `humanizer` — invoked in Phase 7.
 - `code-review` — simpler skill for local ad-hoc code review (not PR-scoped).
-- `find-skill` — discover other QA-related skills if a different review shape is needed.
+- `find-skills` — discover other QA-related skills if a different review shape is needed.
 - `agent-browser` — drives the headed runtime verification in Phase 5.
 - `prep` — the Linear-first bootstrap on the authoring side; this skill is its review-side counterpart.
