@@ -6,7 +6,7 @@ Each template below is the **full prompt** to pass as the `prompt:` argument to 
 - `{{REPO}}` — `owner/repo` (e.g. `robotostudio/slingshot-bio`)
 - `{{DIFF_PATH}}` — path to the saved diff (e.g. `/tmp/pr-105.diff`)
 - `{{REPO_ROOT}}` — local repo path (e.g. `~/work/slingshot-bio`)
-- `{{PROJECT_CONVENTIONS}}` — a bulleted block extracted from the project's CLAUDE.md. See "Standard project-conventions block" at the end of this file.
+- `{{PROJECT_CONVENTIONS}}` — a bulleted block extracted from the conventions read in Phase 1 (the project's CLAUDE.md, or its fallback). See "Standard project-conventions block" at the end of this file.
 - `{{TICKET_CONTEXT}}` — the Linear ticket digest built in Phase 2 (ID + title + numbered requirements + "Full ticket: Read /tmp/pr-<N>-ticket.md"). When no ticket: `No linked ticket — review the diff on its own merits.` See "Standard ticket-context block" at the end of this file.
 
 All five templates use the **same severity rubric and report format**, defined once at the bottom.
@@ -343,7 +343,7 @@ Group findings by severity. Add a brief "What's already correct" section at the 
 
 ## Standard project-conventions block
 
-When building `{{PROJECT_CONVENTIONS}}`, extract the relevant subset of these from the project CLAUDE.md. Below is a template from a Next.js + Drizzle + BetterAuth monorepo — adapt per project:
+When building `{{PROJECT_CONVENTIONS}}`, extract the relevant subset of these from the conventions read in Phase 1 (the project CLAUDE.md, or its fallback). Below is a template from a Next.js + Drizzle + BetterAuth monorepo — adapt per project:
 
 ```
 1. **API route shape**: Every authenticated route wraps the handler in `withApiObservability("route-name", handler)`. Inside, call `requireSession()` (returns discriminated union `{ ok: true, user } | { ok: false, reason }`), then `if (!auth.ok) return requireSessionResponse(auth)`. NEVER use raw `NextResponse.json({...}, { status })` for known error shapes — must use helpers from `@/lib/api/responses` (`unauthorized()`, `notFound()`, `badRequest(reason)`, `serverError(reason?)`). Wire shape is `{ ok: false, reason: string }`.

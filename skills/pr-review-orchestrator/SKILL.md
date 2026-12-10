@@ -54,7 +54,7 @@ gh pr view <N> --repo <owner/repo> --json title,body,author,baseRefName,headRefN
 gh pr diff <N> --repo <owner/repo> > /tmp/pr-<N>.diff
 ```
 
-Then `Read` the project root `CLAUDE.md` for conventions to enforce (API route shape, no `let`, response helpers, TanStack Query patterns, `withApiObservability`, etc.). If no project `CLAUDE.md`, fall back to `~/.claude/CLAUDE.md` and `~/.claude/rules/*.md`, whichever exist.
+Then `Read` the project root `CLAUDE.md` for conventions to enforce (API route shape, no `let`, response helpers, TanStack Query patterns, `withApiObservability`, etc.). If no project `CLAUDE.md`, fall back to `~/.claude/CLAUDE.md` and `~/.claude/rules/*.md`, whichever exist. Copy only their rule bullets into briefs, and never name or quote a `~/.claude` file in a posted comment.
 
 ## Phase 2 — Linear ticket context
 
@@ -103,7 +103,7 @@ Build each prompt from `resources/agent-briefings.md`, substituting:
 - `{{PR_NUMBER}}` → PR number
 - `{{REPO}}` → owner/repo
 - `{{DIFF_PATH}}` → `/tmp/pr-<N>.diff`
-- `{{PROJECT_CONVENTIONS}}` → relevant bullets extracted from the project CLAUDE.md
+- `{{PROJECT_CONVENTIONS}}` → relevant bullets from the conventions read in Phase 1 (the project CLAUDE.md, or its fallback)
 - `{{TICKET_CONTEXT}}` → the ticket digest from Phase 2 (or its no-ticket line)
 
 **Critical:** `voltagent-qa-sec:security-auditor` does NOT have Bash. Its prompt must say: "Read the diff at `/tmp/pr-<N>.diff` with the Read tool. Do not try to use gh commands." (The first invocation of this skill on PR #105 wasted an agent run by forgetting this — the auditor returned empty and had to be re-launched. The briefing template guards against this.)
